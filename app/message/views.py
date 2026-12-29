@@ -2,7 +2,7 @@ import json
 import os
 
 import socketio
-from django.db import close_old_connections
+from django.db import connection
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from dotenv import load_dotenv
@@ -48,7 +48,7 @@ def my_message(sid, data):
         finally:
             # Socket.IO handlers run outside the Django request cycle, so
             # nothing else closes the connection of this greenlet or thread.
-            close_old_connections()
+            connection.close()
         context['timestamp'] = str(new_message.timestamp.timestamp())
         sio.emit('chat-message', json.dumps(context))
 

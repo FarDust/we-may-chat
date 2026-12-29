@@ -13,7 +13,7 @@ The backend ran on Python 3.7 and Django 3.2, which no longer get security fixes
 - The gunicorn gevent worker with one process.
 - psycopg 3 with its binary package.
 - The app picks the Socket.IO async mode: `gevent` when gevent patched the standard library, as the gunicorn worker does, and `threading` otherwise, as in `manage.py runserver`. `ASYNC_MODE` overrides it.
-- Each Socket.IO handler that uses the database closes its connection. Django closes connections at the end of an HTTP request, and these handlers run outside one, each in its own greenlet.
+- Each Socket.IO handler that uses the database closes its connection. Django closes connections at the end of an HTTP request, and these handlers run outside one, each in its own greenlet. The handler calls `connection.close()`, because `close_old_connections()` keeps a connection open until `CONN_MAX_AGE` has passed, and no later message would use it again.
 - `DEFAULT_AUTO_FIELD` stays `AutoField`, so existing tables need no migration.
 
 ## Alternatives
@@ -40,4 +40,4 @@ The backend ran on Python 3.7 and Django 3.2, which no longer get security fixes
 
 ## Verification
 
-`app/message/test_server.py` starts the `web` command of the `Procfile` against PostgreSQL. It exchanges a message over WebSocket, over polling and after an upgrade, and checks that no database connection stays open.
+`app/message/test_server.py` starts the `web` command of the `Procfile` against PostgreSQL. It exchanges a message over WebSocket, over polling and after an upgrade, and checks that no database connection stays open. `app/message/tests.py` checks that the handler also closes a connection when `CONN_MAX_AGE` is set.

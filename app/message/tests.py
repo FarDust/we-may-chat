@@ -1,6 +1,7 @@
 import json
-from unittest import mock
+from unittest import mock, skipUnless
 
+from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
 
 from app.message import views
@@ -69,3 +70,17 @@ class ChatMessageTests(TransactionTestCase):
 
         self.assertFalse(Message.objects.exists())
         emit.assert_not_called()
+
+    @skipUnless(connection.vendor == 'postgresql',
+                'Django keeps the in-memory sqlite test database open')
+    def test_closes_a_persistent_database_connection(self):
+        # Django reads CONN_MAX_AGE when it connects.
+        connection.close()
+        self.addCleanup(connection.close)
+        with mock.patch.dict(connection.settings_dict, CONN_MAX_AGE=600), \
+                mock.patch.object(views.sio, 'emit'):
+            views.my_message('sid', json.dumps(
+                {'content': 'hello', 'nickname': 'tester'}))
+
+            self.assertIsNone(connection.connection)
+        self.assertEqual(Message.objects.get().content, 'hello')
