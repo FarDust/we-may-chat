@@ -9,7 +9,7 @@ import tempfile
 import time
 from queue import Queue
 from unittest import skipUnless
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import requests
 import socketio
@@ -41,7 +41,7 @@ def wait_until(condition, message):
 
 
 @skipUnless(connection.vendor == 'postgresql',
-            'needs PostgreSQL: unset DEBUG and set DATABASE_URL')
+            'needs PostgreSQL: set DEBUG to empty text and set DATABASE_URL')
 class ServerTests(TransactionTestCase):
     def setUp(self):
         with socket.socket() as probe:
@@ -51,7 +51,8 @@ class ServerTests(TransactionTestCase):
 
         # The server must use the test database, not the configured one.
         database_url = urlsplit(os.environ['DATABASE_URL'])._replace(
-            path='/' + connection.settings_dict['NAME']).geturl()
+            path='/' + quote(connection.settings_dict['NAME'], safe='')
+        ).geturl()
         env = {**os.environ, 'DATABASE_URL': database_url,
                'ALLOWED_HOSTS': '127.0.0.1', 'DEBUG': '', 'ASYNC_MODE': ''}
 

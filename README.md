@@ -39,7 +39,7 @@ The backend needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/), whi
 - Run app: `uv run python manage.py runserver`
 - Open `localhost:8000` in web browser
 
-`runserver` cannot serve WebSocket. The chat works there over HTTP polling, and the log shows `Cannot obtain socket from WSGI environment` when a browser tries to upgrade. Run the `web` command of the `Procfile` to use WebSocket.
+`runserver` cannot serve WebSocket. The chat works there over HTTP polling, and the log shows `Cannot obtain socket from WSGI environment` when a browser tries to upgrade. To use WebSocket, set `DATABASE_URL` and run `DEBUG= uv run gunicorn --worker-class gevent -w 1 chat.wsgi`, after `uv run python manage.py collectstatic`.
 
 ### Environment variables
 
@@ -54,10 +54,10 @@ The backend needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/), whi
 
 ### Tests
 
-Set `DATABASE_URL` to a PostgreSQL server where the user can create databases, leave `DEBUG` unset, and run:
+Use a PostgreSQL server where the user can create databases. The empty `DEBUG` overrides the value in `.env`:
 
 ```
-DJANGO_SECRET=test DATABASE_URL=postgres://chat@localhost:5432/chat uv run python manage.py test
+DEBUG= DJANGO_SECRET=test DATABASE_URL=postgres://chat@localhost:5432/chat uv run python manage.py test
 ```
 
 These tests start gunicorn as the `Procfile` does and exchange messages over Socket.IO. With `DEBUG=1` the tests use sqlite and skip the ones that need the server.
