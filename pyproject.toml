@@ -1,0 +1,28 @@
+[project]
+name = "we-may-chat"
+version = "2.0.0"
+description = "A simple anonymous chat"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2.20,<5.3",
+    "django-environ>=0.14.0",
+    "djangorestframework>=3.18.3",
+    "gunicorn[gevent]>=27.0.1",
+    "psycopg[binary]>=3.3.11",
+    "python-dotenv>=1.2.2",
+    "python-socketio>=5.20.0,<6",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "flake8>=7.3.0",
+    "isort>=8.0.0",
+    "pylint>=4.0.0",
+    "python-socketio[client]",
+]
+
+[tool.uv]
+package = false

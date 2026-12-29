@@ -2,9 +2,11 @@ import json
 import os
 
 import socketio
+from django.db import close_old_connections
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from dotenv import load_dotenv
+from gevent.monkey import is_module_patched
 
 from app.message.serializers import MessageSerializer
 
@@ -12,7 +14,10 @@ from .models import Message
 
 load_dotenv()
 
-async_mode = os.getenv('ASYNC_MODE')
+# The gunicorn gevent worker patches the standard library and `manage.py
+# runserver` does not; as decided in docs/adr/backend_runtime_adr.md
+async_mode = os.getenv('ASYNC_MODE') or (
+    'gevent' if is_module_patched('threading') else 'threading')
 sio = socketio.Server(logger=True, async_mode=async_mode)
 
 
@@ -38,11 +43,16 @@ def my_message(sid, data):
         }
         context.update(data)
         new_message = Message(**data)
-        new_message.save()
+        try:
+            new_message.save()
+        finally:
+            # Socket.IO handlers run outside the Django request cycle, so
+            # nothing else closes the connection of this greenlet or thread.
+            close_old_connections()
         context['timestamp'] = str(new_message.timestamp.timestamp())
         sio.emit('chat-message', json.dumps(context))
 
 
 @sio.event
-def disconnect(sid):
-    print('disconnect', sid)
+def disconnect(sid, reason):
+    print('disconnect', sid, reason)
