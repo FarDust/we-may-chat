@@ -34,8 +34,9 @@ DEBUG = os.getenv('DEBUG')
 ALLOWED_HOSTS = [os.getenv('ALLOWED_HOSTS'),]
 
 # Django 4.0 and newer compare the Origin header with the scheme that Django
-# sees. Behind a proxy that ends TLS, list the public origins here, separated
-# by commas and with their scheme: https://chat.example.com
+# sees. If gunicorn does not trust the X-Forwarded-Proto header of a proxy that
+# ends TLS, list the public origins here, separated by commas and with their
+# scheme: https://chat.example.com
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
 
 
