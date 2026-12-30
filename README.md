@@ -53,12 +53,12 @@ DEBUG= uv run gunicorn --worker-class gevent -w 1 chat.wsgi
 | --- | --- |
 | `DJANGO_SECRET` | Django secret key. Required. |
 | `DEBUG` | Any text turns on debug mode and sqlite. Leave it unset in production. |
-| `DATABASE_URL` | Database address, for example `postgres://chat@localhost:5432/chat`. Required when `DEBUG` is not set. |
+| `DATABASE_URL` | Database address, for example `postgres://chat@localhost:5432/chat`. Required when `DEBUG` is not set. PostgreSQL 14 or newer. |
 | `ALLOWED_HOSTS` | Host name that the app answers to. |
 | `CSRF_TRUSTED_ORIGINS` | Public origins with their scheme, separated by commas, for example `https://chat.example.com`. The admin login needs it when a proxy ends TLS and gunicorn does not trust that proxy; see below. |
 | `ASYNC_MODE` | Socket.IO async mode. Leave it unset to let the app choose. `eventlet` no longer works. |
 
-Gunicorn accepts the `X-Forwarded-Proto` header only from the addresses in `FORWARDED_ALLOW_IPS`, which are the loopback addresses by default. If the proxy has another address, the app sees `http`, and the admin login answers 403 to an `https` origin. Add the address of the proxy to `FORWARDED_ALLOW_IPS`, or set `CSRF_TRUSTED_ORIGINS`. The Heroku Python buildpack sets `FORWARDED_ALLOW_IPS=*`, so neither is needed there.
+Gunicorn accepts the `X-Forwarded-Proto` header only from the addresses in `FORWARDED_ALLOW_IPS`, which are the loopback addresses by default. If the proxy has another address, the app sees `http` and refuses an `https` origin: the chat does not connect and the admin login answers 403. Add the address of the proxy to `FORWARDED_ALLOW_IPS`. `CSRF_TRUSTED_ORIGINS` repairs only the admin login, not the chat. The Heroku Python buildpack sets `FORWARDED_ALLOW_IPS=*`, so neither is needed there.
 
 ### Tests
 
